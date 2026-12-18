@@ -1,3 +1,5 @@
+import { browserStore } from './browser-store';
+
 export type Direction = 'Supports' | 'Contradicts' | 'Neutral';
 export type EvidenceClass = 'Commitment' | 'Past behavior' | 'Preference' | 'Compliment';
 export type ModelId = 'openai/gpt-oss-20b' | 'openai/gpt-oss-120b';
@@ -181,33 +183,41 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return result as T;
 }
 
+let browserMode = false;
+
 const post = <T,>(path: string, data?: unknown, headers?: HeadersInit) =>
   request<T>(path, { method: 'POST', headers, body: data === undefined ? undefined : JSON.stringify(data) });
 
 export const api = {
-  health: () => request<Health>('/api/health'),
-  session: () => request<{ guest: boolean; email?: string; expires_at?: string }>('/api/session'),
-  startSession: () => post<{ guest: boolean; expires_at: string }>('/api/session'),
-  magicLink: (email: string) => post<{ sent: boolean; message: string }>('/api/auth/magic-link', { email }),
-  endSession: () => request<void>('/api/session', { method: 'DELETE' }),
-  projects: () => request<{ projects: ProjectCard[] }>('/api/projects'),
-  createProject: (name: string) => post<{ project: Project }>('/api/projects', { name }),
-  sample: () => post<{ project: Project }>('/api/projects/sample'),
-  project: (id: string) => request<{ project: Project }>(`/api/projects/${id}`),
+  health: async () => {
+    const h = await request<Health>('/api/health');
+    browserMode = h.storage === 'vercel-browser';
+    return h;
+  },
+  session: () => (browserMode ? browserStore.session() : request<{ guest: boolean; email?: string; expires_at?: string }>('/api/session')),
+  startSession: () => (browserMode ? browserStore.startSession() : post<{ guest: boolean; expires_at: string }>('/api/session')),
+  magicLink: (email: string) => (browserMode ? browserStore.magicLink() : post<{ sent: boolean; message: string }>('/api/auth/magic-link', { email })),
+  endSession: () => (browserMode ? browserStore.endSession() : request<void>('/api/session', { method: 'DELETE' })),
+  projects: () => (browserMode ? browserStore.projects() : request<{ projects: ProjectCard[] }>('/api/projects')),
+  createProject: (name: string) => (browserMode ? browserStore.createProject(name) : post<{ project: Project }>('/api/projects', { name })),
+  sample: () => (browserMode ? browserStore.sample() : post<{ project: Project }>('/api/projects/sample')),
+  project: (id: string) => (browserMode ? browserStore.project(id) : request<{ project: Project }>(`/api/projects/${id}`)),
   addHypotheses: (id: string, hypotheses: { statement: string; prediction: string; confidence: number }[]) =>
-    post<{ project: Project }>(`/api/projects/${id}/hypotheses`, { hypotheses }),
+    browserMode ? browserStore.addHypotheses(id, hypotheses) : post<{ project: Project }>(`/api/projects/${id}/hypotheses`, { hypotheses }),
   seal: (id: string) =>
-    post<{ seal: { seq: number; head: string; created_at: string; count: number }; project: Project }>(
-      `/api/projects/${id}/seal`,
-    ),
+    browserMode
+      ? browserStore.seal(id)
+      : post<{ seal: { seq: number; head: string; created_at: string; count: number }; project: Project }>(`/api/projects/${id}/seal`),
   preview: (text: string) =>
-    post<{
-      redacted_text: string;
-      redactions: number;
-      turns: Pick<Turn, 'idx' | 'speaker' | 'body' | 'is_question'>[];
-      malformed_lines: number;
-      words: number;
-    }>('/api/transcripts/preview', { text }),
+    browserMode
+      ? browserStore.preview(text)
+      : post<{
+          redacted_text: string;
+          redactions: number;
+          turns: Pick<Turn, 'idx' | 'speaker' | 'body' | 'is_question'>[];
+          malformed_lines: number;
+          words: number;
+        }>('/api/transcripts/preview', { text }),
   addInterview: (
     id: string,
     payload: {
@@ -221,35 +231,43 @@ export const api = {
       idempotencyKey: string;
     },
   ) =>
-    post<{ interview: Interview; job_id: string }>(
-      `/api/projects/${id}/interviews`,
-      {
-        label: payload.label,
-        text: payload.text,
-        consent: true,
-        model: payload.model,
-        use_local: payload.useLocal,
-        plant_fake_quote: payload.plantFakeQuote,
-        free_tier_confirmed: payload.freeTierConfirmed,
-      },
-      {
-        'idempotency-key': payload.idempotencyKey,
-        ...(payload.key ? { 'x-groq-api-key': payload.key } : {}),
-      },
-    ),
+    browserMode
+      ? browserStore.addInterview(id, payload)
+      : post<{ interview: Interview; job_id: string }>(
+          `/api/projects/${id}/interviews`,
+          {
+            label: payload.label,
+            text: payload.text,
+            consent: true,
+            model: payload.model,
+            use_local: payload.useLocal,
+            plant_fake_quote: payload.plantFakeQuote,
+            free_tier_confirmed: payload.freeTierConfirmed,
+          },
+          {
+            'idempotency-key': payload.idempotencyKey,
+            ...(payload.key ? { 'x-groq-api-key': payload.key } : {}),
+          },
+        ),
   runCritique: (id: string, key: string, freeTierConfirmed: boolean) =>
-    post<{ project: Project }>(
-      `/api/projects/${id}/critique`,
-      { free_tier_confirmed: freeTierConfirmed },
-      key ? { 'x-groq-api-key': key } : undefined,
-    ),
-  job: (id: string) => request<Job>(`/api/jobs/${id}`),
+    browserMode
+      ? browserStore.runCritique(id, key, freeTierConfirmed)
+      : post<{ project: Project }>(
+          `/api/projects/${id}/critique`,
+          { free_tier_confirmed: freeTierConfirmed },
+          key ? { 'x-groq-api-key': key } : undefined,
+        ),
+  job: (id: string) => (browserMode ? browserStore.job(id) : request<Job>(`/api/jobs/${id}`)),
   review: (id: string, status: 'pending' | 'accepted' | 'disputed', reason?: string, direction?: Direction) =>
-    post<{ ok: boolean }>(`/api/claims/${id}/review`, { status, reason, direction }),
-  memo: (id: string) => request<{ markdown: string }>(`/api/projects/${id}/memo`),
-  saveMind: (id: string, change_mind: string) => post<{ change_mind: string }>(`/api/projects/${id}/mind`, { change_mind }),
+    browserMode ? browserStore.review(id, status, reason, direction) : post<{ ok: boolean }>(`/api/claims/${id}/review`, { status, reason, direction }),
+  memo: (id: string) => (browserMode ? browserStore.memo(id) : request<{ markdown: string }>(`/api/projects/${id}/memo`)),
+  saveMind: (id: string, change_mind: string) =>
+    browserMode ? browserStore.saveMind(id, change_mind) : post<{ change_mind: string }>(`/api/projects/${id}/mind`, { change_mind }),
   audit: (id: string) =>
-    request<{ events: { actor: string; action: string; detail: string; created_at: string }[] }>(`/api/projects/${id}/audit`),
-  disclosure: (id: string) => request<{ calls: LlmCall[]; replay_meta: ReplayMeta | null }>(`/api/projects/${id}/disclosure`),
-  deleteProject: (id: string) => request<void>(`/api/projects/${id}`, { method: 'DELETE' }),
+    browserMode
+      ? browserStore.audit(id)
+      : request<{ events: { actor: string; action: string; detail: string; created_at: string }[] }>(`/api/projects/${id}/audit`),
+  disclosure: (id: string) =>
+    browserMode ? browserStore.disclosure(id) : request<{ calls: LlmCall[]; replay_meta: ReplayMeta | null }>(`/api/projects/${id}/disclosure`),
+  deleteProject: (id: string) => (browserMode ? browserStore.deleteProject(id) : request<void>(`/api/projects/${id}`, { method: 'DELETE' })),
 };

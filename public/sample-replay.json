@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "captured_at": "2026-12-18T15:00:01.776Z",
+    "provider": "Groq (free tier, no billing)",
+    "extractor_model": "openai/gpt-oss-20b",
+    "critic_model": "openai/gpt-oss-120b",
+    "total_calls": 4,
+    "total_tokens_in": 3124,
+    "total_tokens_out": 1341,
+    "total_latency_ms": 4942,
+    "calls": [
+      {
+        "interview": "Participant 01 · B2B SaaS founder",
+        "role": "extractor",
+        "model": "openai/gpt-oss-20b",
+        "tokens_in": 761,
+        "tokens_out": 373,
+        "reasoning_tokens": 231,
+        "latency_ms": 1065
+      },
+      {
+        "interview": "Participant 02 · Marketplace founder",
+        "role": "extractor",
+        "model": "openai/gpt-oss-20b",
+        "tokens_in": 705,
+        "tokens_out": 286,
+        "reasoning_tokens": 170,
+        "latency_ms": 831
+      },
+      {
+        "interview": "Participant 03 · Developer-tools founder",
+        "role": "extractor",
+        "model": "openai/gpt-oss-20b",
+        "tokens_in": 737,
+        "tokens_out": 363,
+        "reasoning_tokens": 169,
+        "latency_ms": 1438
+      },
+      {
+        "interview": "Project-wide critique",
+        "role": "critic",
+        "model": "openai/gpt-oss-120b",
+        "tokens_in": 921,
+        "tokens_out": 319,
+        "reasoning_tokens": 25,
+        "latency_ms": 1608
+      }
+    ]
+  },
+  "hypotheses": [
+    {
+      "key": "h1",
+      "statement": "Founders struggle to make time for customer interviews.",
+      "prediction": "Most founders describe skipping or deferring formal interviews.",
+      "confidence": 0.72
+    },
+    {
+      "key": "h2",
+      "statement": "Customer insights disappear between discovery sessions.",
+      "prediction": "Founders report scattered or lost interview notes after launch.",
+      "confidence": 0.65
+    },
+    {
+      "key": "h3",
+      "statement": "Founders will make warm introductions to reach more customers.",
+      "prediction": "Interviewees actively offer introductions without being pressured.",
+      "confidence": 0.48
+    }
+  ],
+  "interviews": [
+    {
+      "label": "Participant 01 · B2B SaaS founder",
+      "text": "Interviewer: Thanks for joining — if anything needs follow-up, is alex.rivera@northstar.example still the right address?\nParticipant 01: Yes, or text me on +1 (415) 555-0148.\nInterviewer: Tell me about the last time a customer interview changed what you built.\nParticipant 01: I block two hours every Friday to call customers. That is how we caught our onboarding drop-off on 2026-11-20.\nParticipant 01: Honestly, I would totally pay for a tool like this if it saved me time summarizing notes.\nParticipant 01: I can introduce you to two other SaaS founders who run into this every week.",
+      "claims": [
+        {
+          "hypothesis_key": "h1",
+          "turn_idx": 4,
+          "quote": "I block two hours every Friday to call customers. That is how we caught our onboarding drop-off on 2026-11-20.",
+          "label": "Participant actively schedules time for interviews, contradicting the struggle hypothesis.",
+          "evidence_class": "Past behavior",
+          "direction": "Contradicts"
+        },
+        {
+          "hypothesis_key": "h3",
+          "turn_idx": 6,
+          "quote": "I can introduce you to two other SaaS founders who run into this every week.",
+          "label": "Participant offers introductions, supporting the hypothesis.",
+          "evidence_class": "Commitment",
+          "direction": "Supports"
+        }
+      ],
+      "dropped_quotes": [
+        {
+          "hypothesis_key": "h3",
+          "turn_idx": 6,
+          "quote": "We already signed a $50,000 annual contract and wired the deposit yesterday.",
+          "reason": "Planted demo hallucination — caught because the quote does not appear in turn 6."
+        }
+      ]
+    },
+    {
+      "label": "Participant 02 · Marketplace founder",
+      "text": "Interviewer: Don't you think teams lose interview notes constantly? Our platform solves that.\nParticipant 02: We mostly react to support tickets. I have not had time for a single formal interview this quarter.\nInterviewer: When you do speak with users, where do those notes live?\nParticipant 02: We talk to users after each release, but my notes stay scattered in Notion and disappear after launch week.",
+      "claims": [
+        {
+          "hypothesis_key": "h1",
+          "turn_idx": 2,
+          "quote": "I have not had time for a single formal interview this quarter.",
+          "label": "Participant reports no time for formal interviews this quarter.",
+          "evidence_class": "Past behavior",
+          "direction": "Supports"
+        },
+        {
+          "hypothesis_key": "h2",
+          "turn_idx": 4,
+          "quote": "my notes stay scattered in Notion and disappear after launch week.",
+          "label": "Notes disappear after launch week.",
+          "evidence_class": "Past behavior",
+          "direction": "Supports"
+        }
+      ],
+      "dropped_quotes": []
+    },
+    {
+      "label": "Participant 03 · Developer-tools founder",
+      "text": "Interviewer: How consistent were your discovery calls last month?\nParticipant 03: Last month I skipped all four planned discovery calls because a checkout outage hit.\nInterviewer: How do you store what you learn when calls do happen?\nParticipant 03: Every single call note goes straight into our Linear triage board every Monday; nothing gets lost.\nInterviewer: Would you feel comfortable introducing us to another founder?\nParticipant 03: I never introduce strangers to my peers — it burns trust when a product is not proven yet.",
+      "claims": [
+        {
+          "hypothesis_key": "h1",
+          "turn_idx": 2,
+          "quote": "Last month I skipped all four planned discovery calls because a checkout outage hit.",
+          "label": "Founders skipped scheduled interviews due to external issues, indicating time constraints.",
+          "evidence_class": "Past behavior",
+          "direction": "Supports"
+        },
+        {
+          "hypothesis_key": "h2",
+          "turn_idx": 4,
+          "quote": "Every single call note goes straight into our Linear triage board every Monday; nothing gets lost.",
+          "label": "Founders consistently store notes immediately, preventing loss of insights.",
+          "evidence_class": "Past behavior",
+          "direction": "Contradicts"
+        },
+        {
+          "hypothesis_key": "h3",
+          "turn_idx": 6,
+          "quote": "I never introduce strangers to my peers — it burns trust when a product is not proven yet.",
+          "label": "Founders avoid making introductions to maintain trust, opposing the hypothesis.",
+          "evidence_class": "Preference",
+          "direction": "Contradicts"
+        }
+      ],
+      "dropped_quotes": []
+    }
+  ],
+  "critique": {
+    "competing_explanation": "Founders who allocate interview time may be outliers; the majority still lack systematic processes, so observed time‑blocking could reflect only those who already value discovery rather than a general shift.",
+    "strongest_countercase": "Participant 01 (B2B SaaS) blocks two hours every Friday and successfully caught onboarding drop‑off, directly contradicting the hypothesis that founders struggle to find interview time.",
+    "fragile_assumptions": [
+      "The three interviewees represent the broader founder population despite a sample size of only 3 unique founders.",
+      "Self‑reported behaviors (e.g., “I block two hours”) are accurate and not subject to social desirability bias.",
+      "Warm introductions are driven by altruism rather than strategic networking, ignoring possible hidden incentives.",
+      "Notes disappearing in Notion is assumed to be a systemic loss, not a personal organization choice."
+    ],
+    "disconfirming_experiment": "Run a blind audit of 30 founders’ calendar data for a month to measure actual time allocated to customer interviews versus stated intentions, then compare interview note retention rates across tools (Notion, Linear, etc.).",
+    "next_question": "When you last needed a specific insight from a customer, what concrete step did you take to capture that insight, and how did you store it for future reference?"
+  }
+}

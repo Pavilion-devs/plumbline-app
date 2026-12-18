@@ -197,14 +197,12 @@ function App() {
     let live = true;
     (async () => {
       try {
-        const [sessionState, healthState] = await Promise.all([
-          api.session(),
-          api.health().catch(() => null),
-        ]);
-        let state = sessionState;
-        if (!state.guest && !state.email) state = await api.startSession();
+        const healthState = await api.health().catch(() => null);
         if (!live) return;
         if (healthState) setHealth(healthState);
+        let state = await api.session();
+        if (!state.guest && !state.email) state = await api.startSession();
+        if (!live) return;
         setAccountEmail(state.email || "");
         setSessionReady(true);
         const list = await loadProjects();
@@ -281,27 +279,31 @@ function App() {
       void poll();
       timer = window.setInterval(() => void poll(), 1800);
     };
-    try {
-      source = new EventSource(`/api/jobs/${pendingJob.id}/events`);
-      source.addEventListener("progress", (event) => {
-        try {
-          const status = JSON.parse((event as MessageEvent).data) as {
-            status: string;
-            stage: string;
-            last_error: string | null;
-          };
-          if (!alive) return;
-          setJobStatus(status.stage);
-          if (status.status === "complete" || status.status === "dead")
-            void finish(status);
-        } catch {}
-      });
-      source.onerror = () => {
-        source?.close();
-        startPolling();
-      };
-    } catch {
+    if (pendingJob.id.startsWith("local-")) {
       startPolling();
+    } else {
+      try {
+        source = new EventSource(`/api/jobs/${pendingJob.id}/events`);
+        source.addEventListener("progress", (event) => {
+          try {
+            const status = JSON.parse((event as MessageEvent).data) as {
+              status: string;
+              stage: string;
+              last_error: string | null;
+            };
+            if (!alive) return;
+            setJobStatus(status.stage);
+            if (status.status === "complete" || status.status === "dead")
+              void finish(status);
+          } catch {}
+        });
+        source.onerror = () => {
+          source?.close();
+          startPolling();
+        };
+      } catch {
+        startPolling();
+      }
     }
     return () => {
       alive = false;
@@ -1196,7 +1198,11 @@ function App() {
               onClick={() => void saveInterview()}
             >
               <Upload size={15} />{" "}
-              {submittingUpload ? "Queueing…" : "Analyze interview"}
+              {submittingUpload
+                ? health?.storage === "vercel-browser"
+                  ? "Analyzing…"
+                  : "Queueing…"
+                : "Analyze interview"}
             </button>
           </div>
           {redaction && (

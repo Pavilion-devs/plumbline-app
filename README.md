@@ -15,7 +15,7 @@ A frugal, two-pass AI agent for the **AI Agents for Founders Challenge (HETIC 20
 <br/>
 
 > **Quick links for judges**  
-> • **Live Demo (zero signup, zero key):** *Deploy in 1 click via [render.yaml](render.yaml) — add your live URL here once deployed*  
+> • **Live Demo (Vercel, zero signup, zero key):** *Import `Pavilion-devs/plumbline-app` in Vercel (see below) and paste your `https://….vercel.app` URL here*  
 > • **Demo Video (≤ 3 min):** *Add your YouTube/Vimeo link here after recording (script in [docs/demo-script.md](docs/demo-script.md))*  
 > • **Copy-ready Devpost submission:** [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md)  
 > • **30-second judge path:** Click **Explore a guided sample** to load a **recorded Groq live replay (`0` live calls, `$0.00`)** — 3 synthetic interviews, 7/7 verified quotes, 1 caught fabricated quote, 2 PII redactions, 1 leading-question bias flag, a verified SHA-256 chain, and a `gpt-oss-120b` devil’s-advocate critique.
@@ -30,7 +30,7 @@ A frugal, two-pass AI agent for the **AI Agents for Founders Challenge (HETIC 20
 - [How it works (Two-pass agent)](#how-it-works-two-pass-agent)
 - [Product tour](#product-tour)
 - [Quick start & Docker](#quick-start--docker)
-- [Deploy free (Render)](#deploy-free-render)
+- [Deploy free (Vercel or Render)](#deploy-free-vercel-or-render)
 - [Equal Access AI & measured tokens](#equal-access-ai--measured-tokens)
 - [Architecture](#architecture)
 - [API overview](#api-overview)
@@ -80,8 +80,8 @@ All screenshots show the bundled **synthetic** guided sample (recorded Groq live
 ### Local (Node.js 22.13+)
 
 ```sh
-git clone https://github.com/opeblow/plumbline.git
-cd plumbline
+git clone https://github.com/Pavilion-devs/plumbline-app.git
+cd plumbline-app
 npm ci
 cp .env.example .env   # optional: add a free-tier GROQ_API_KEY (billing disabled)
 npm run dev            # API on :8787, Vite on :5173
@@ -105,12 +105,23 @@ docker compose up --build
 
 Runs a single non-root (`USER node`) container on `http://localhost:8787` with SQLite WAL persisted to a Docker volume.
 
-## Deploy free (Render)
+## Deploy free (Vercel or Render)
 
-1. Push this repo to GitHub.
-2. In Render, choose **New → Blueprint** and select this repository ([render.yaml](render.yaml) configures the free Docker service, `/api/health`, `TRUST_PROXY=true`, and rate limits).
-3. Optionally add `GROQ_API_KEY` (a free-tier Groq key with billing disabled) so judges can run live inference at `$0.00` without bringing a key (`DEMO_GROQ_LIMIT_PER_HOUR=12`, `DEMO_GROQ_DAILY_CAP=60`). Leave it empty for recorded replay + BYOK + local rules only.
-4. Set `APP_ORIGIN` to your public `https://...` URL and confirm `GET /api/health` returns `"ok": true`.
+### Option A — Vercel Hobby (`$0`, recommended, 1-click)
+
+Plumbline ships stateless Vercel Node.js 22 serverless functions in `api/` (`health.js`, `preview.js`, `extract.js`, `critique.js`) plus [vercel.json](vercel.json). When deployed on Vercel, `GET /api/health` returns `"storage": "vercel-browser"` and the UI automatically stores projects privately in each user’s browser (`localStorage`, with Web Crypto SHA-256 chain verification) — no database, no cold-start session loss, and zero disk writes.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Pavilion-devs/plumbline-app&env=GROQ_API_KEY&envDescription=Optional%20free-tier%20Groq%20key%20(billing%20disabled).%20Leave%20empty%20for%20recorded%20replay%20%2B%20BYOK%20only.&project-name=plumbline-app&framework=vite)
+
+Or manually in Vercel:
+1. **Add New → Project** → import `Pavilion-devs/plumbline-app` (Vite framework, build command `npm run build`, output `dist` are auto-detected from [vercel.json](vercel.json)).
+2. Under **Environment Variables**, optionally add `GROQ_API_KEY` (a free-tier Groq key with billing disabled) so judges can run live inference at `$0.00` without bringing a key (`DEMO_GROQ_LIMIT_PER_HOUR=12`, `DEMO_GROQ_DAILY_CAP=60`).
+3. Click **Deploy** and check `GET /api/health` (`"storage": "vercel-browser"`, `"server_groq_configured": true`).
+
+### Option B — Render (Docker + SQLite)
+
+1. Push this repo to GitHub and choose **New → Blueprint** in Render ([render.yaml](render.yaml)).
+2. Optionally add `GROQ_API_KEY` (free tier, billing disabled) and `APP_ORIGIN`, then confirm `GET /api/health`.
 
 ## Equal Access AI & measured tokens
 
