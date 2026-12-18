@@ -15,7 +15,7 @@ A frugal, two-pass AI agent for the **AI Agents for Founders Challenge (HETIC 20
 <br/>
 
 > **Quick links for judges**  
-> • **Live Demo (Vercel, zero signup, zero key):** *Import `Pavilion-devs/plumbline-app` in Vercel (see below) and paste your `https://….vercel.app` URL here*  
+> • **Live Demo (Vercel, zero signup, zero key):** **https://plumbline-app-mu.vercel.app**  
 > • **Demo Video (≤ 3 min):** *Add your YouTube/Vimeo link here after recording (script in [docs/demo-script.md](docs/demo-script.md))*  
 > • **Copy-ready Devpost submission:** [docs/DEVPOST_SUBMISSION.md](docs/DEVPOST_SUBMISSION.md)  
 > • **30-second judge path:** Click **Explore a guided sample** to load a **recorded Groq live replay (`0` live calls, `$0.00`)** — 3 synthetic interviews, 7/7 verified quotes, 1 caught fabricated quote, 2 PII redactions, 1 leading-question bias flag, a verified SHA-256 chain, and a `gpt-oss-120b` devil’s-advocate critique.
@@ -182,7 +182,7 @@ Same-origin JSON API protected by `HttpOnly`, `SameSite=Lax` session cookies (`S
 - [x] Both `openai/gpt-oss-20b` (extractor) and `openai/gpt-oss-120b` (critic) wired, verified live, and enforced by CI allowlist.
 - [x] Measured per-call tokens/latencies, AI Disclosure, Time-Saved Report, Human Judgment, and Responsible AI sections.
 - [x] Real SHA-256 chain verification + locked Markdown and PDF export gates.
-- [ ] Deploy live URL (e.g., via [render.yaml](render.yaml)) and add link above + in GitHub repo description/homepage.
+- [x] Deployed live on Vercel: https://plumbline-app-mu.vercel.app (`GET /api/health` verified: `"storage": "vercel-browser"`, `"server_groq_configured": true`, `"replay_available": true`).
 - [ ] Record & upload ≤ 3-minute captioned demo video to YouTube/Vimeo and paste link above.
 - [ ] Confirm all 2–4 student teammates are added on Devpost and submit before **December 18, 2026, 17:00 CET**.
 

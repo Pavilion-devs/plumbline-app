@@ -4,7 +4,7 @@
 
 - **Project title:** Plumbline — Customer Discovery Evidence Ledger
 - **Tagline (≤ 60–120 chars):** Turn customer interviews into verified evidence, challenge confirmation bias, and keep every decision with the founder.
-- **Live demo URL (zero cost, no signup):** `[INSERT VERCEL URL]`
+- **Live demo URL (zero cost, no signup):** https://plumbline-app-mu.vercel.app
 - **Demo video URL (≤ 3 min, YouTube/Vimeo):** `[INSERT YOUTUBE URL]`
 - **Public repository:** `https://github.com/Pavilion-devs/plumbline-app`
 - **Built with:** `node.js`, `typescript`, `react`, `vite`, `sqlite`, `groq`, `gpt-oss`, `vercel`, `docker`
